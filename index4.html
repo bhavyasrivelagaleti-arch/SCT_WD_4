@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do App</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f4f4;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .task-form {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, select, button {
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .task {
+      padding: 15px;
+      border-radius: 10px;
+      background: #fafafa;
+      border-left: 5px solid #007bff;
+    }
+
+    .task.completed {
+      opacity: 0.7;
+      text-decoration: line-through;
+      border-left-color: green;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-category {
+      font-size: 12px;
+      color: #777;
+      margin-top: 5px;
+    }
+
+    .task-time {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #444;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .actions button {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .delete-btn {
+      background: crimson;
+    }
+
+    .delete-btn:hover {
+      background: darkred;
+    }
+
+    .edit-btn {
+      background: orange;
+    }
+
+    .edit-btn:hover {
+      background: darkorange;
+    }
+
+    .complete-btn {
+      background: green;
+    }
+
+    .complete-btn:hover {
+      background: darkgreen;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>To-Do App</h1>
+
+  <div class="task-form">
+    <input type="text" id="taskInput" placeholder="Enter task" />
+    
+    <select id="categoryInput">
+      <option value="Personal">Personal</option>
+      <option value="Work">Work</option>
+      <option value="Study">Study</option>
+      <option value="Shopping">Shopping</option>
+    </select>
+
+    <input type="datetime-local" id="dateTimeInput" />
+
+    <button onclick="addTask()">Add Task</button>
+  </div>
+
+  <div class="task-list" id="taskList"></div>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }
+
+  function renderTasks() {
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+      const taskDiv = document.createElement("div");
+      taskDiv.className = task.completed ? "task completed" : "task";
+
+      taskDiv.innerHTML = `
+        <div class="task-header">
+          <h3>${task.name}</h3>
+        </div>
+
+        <div class="task-category">
+          Category: ${task.category}
+        </div>
+
+        <div class="task-time">
+          Due: ${task.dateTime || "No Date"}
+        </div>
+
+        <div class="actions">
+          <button class="complete-btn" onclick="toggleComplete(${index})">
+            ${task.completed ? "Undo" : "Complete"}
+          </button>
+
+          <button class="edit-btn" onclick="editTask(${index})">
+            Edit
+          </button>
+
+          <button class="delete-btn" onclick="deleteTask(${index})">
+            Delete
+          </button>
+        </div>
+      `;
+
+      taskList.appendChild(taskDiv);
+    });
+  }
+
+  function addTask() {
+    const taskInput = document.getElementById("taskInput");
+    const categoryInput = document.getElementById("categoryInput");
+    const dateTimeInput = document.getElementById("dateTimeInput");
+
+    const taskName = taskInput.value.trim();
+
+    if (!taskName) {
+      alert("Please enter a task.");
+      return;
+    }
+
+    const task = {
+      name: taskName,
+      category: categoryInput.value,
+      dateTime: dateTimeInput.value,
+      completed: false
+    };
+
+    tasks.push(task);
+
+    saveTasks();
+    renderTasks();
+
+    taskInput.value = "";
+    dateTimeInput.value = "";
+  }
+
+  function toggleComplete(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    renderTasks();
+  }
+
+  function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+  }
+
+  function editTask(index) {
+    const newTask = prompt("Edit task:", tasks[index].name);
+
+    if (newTask !== null && newTask.trim() !== "") {
+      tasks[index].name = newTask.trim();
+      saveTasks();
+      renderTasks();
+    }
+  }
+
+  renderTasks();
+</script>
+
+</body>
+</html>
